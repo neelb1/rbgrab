@@ -28,14 +28,15 @@ def test_scan_finds_tagged_files_and_skips_others(tmp_path, monkeypatch):
 
 
 def test_grab_skips_songs_already_in_library(tmp_path):
-    song = tmp_path / "Bicep - Glue.m4a"
+    song = tmp_path / "collection" / "Bicep - Glue.m4a"  # a music folder, not rbgrab's own
+    song.parent.mkdir()
     song.write_bytes(b"x")
 
     class Index:
         def find(self, vid):
             return str(song) if vid == "glue" else None
 
-    cfg = {"download_dir": str(tmp_path), "playlist": "rbgrab"}
+    cfg = {"download_dir": str(tmp_path / "live"), "playlist": "rbgrab"}
     state, name = core.grab(cfg, {"id": "glue", "title": "Glue", "artist": "Bicep"}, library_index=Index())
     assert (state, name) == ("dupe", "Bicep - Glue")
 

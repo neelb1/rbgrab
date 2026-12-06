@@ -86,6 +86,7 @@ def _download(url: str, cfg: dict, on_progress) -> dict:
     cmd = cmd + [
         url, "--no-playlist", "--newline", "--color", "never", "--quiet", "--progress",
         "--no-warnings", "--no-overwrites", "--embed-metadata", "--embed-thumbnail",
+        "--encoding", "utf-8",  # otherwise Windows prints names like "Twërk" in the old code page
         "--ffmpeg-location", ffmpeg,
         "-P", cfg["download_dir"], "-o", "%(artist,uploader)s - %(track,title)s.%(ext)s",
         "--progress-template",

@@ -4,6 +4,22 @@ import os
 from . import config, download, library, search
 
 
+def _same_dir(path, folder) -> bool:
+    norm = lambda p: os.path.normcase(os.path.abspath(p))
+    return norm(os.path.dirname(path)) == norm(folder)
+
+
+def _seconds(duration) -> int:
+    """'3:05' or '1:02:03' (as search results give it) -> seconds; anything else -> 0."""
+    try:
+        total = 0
+        for part in str(duration).split(":"):
+            total = total * 60 + int(part)
+        return total
+    except ValueError:
+        return 0
+
+
 def grab(cfg: dict, target, update=lambda state, pct, text: None, library_index=None):
     """target is a search result dict, a search query, or a link.
 
@@ -26,6 +42,15 @@ def grab(cfg: dict, target, update=lambda state, pct, text: None, library_index=
     xml = config.xml_path(cfg)
     existing = library.find_video(xml, item.get("id"))
     owned = library_index.find(item.get("id")) if library_index and item.get("id") else None
+    if owned and not existing and _same_dir(owned, cfg["download_dir"]):
+        # Downloaded earlier but never made it into the playlist (e.g. the grab failed
+        # after the download), so add the file we already have instead of skipping it.
+        library.add_track(xml, cfg["playlist"], owned, item.get("artist", ""),
+                          item.get("title") or os.path.splitext(os.path.basename(owned))[0],
+                          _seconds(item.get("duration")), item["id"])
+        name = search.label(item) if item.get("title") else os.path.splitext(os.path.basename(owned))[0]
+        update("done", 1, name)
+        return "done", name
     if existing or owned:
         name = existing or os.path.splitext(os.path.basename(owned))[0]
         update("dupe", 1, name)
