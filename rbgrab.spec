@@ -42,4 +42,4 @@ if mac:
     app = BUNDLE(coll, name="rbgrab.app", icon="assets/icon.png",
                  bundle_identifier="com.rbgrab.app",
                  info_plist={"LSUIElement": True,  # menu bar app, no Dock icon
-                             "CFBundleShortVersionString": "0.1.0"})
+                             "CFBundleShortVersionString": "0.1.1"})
